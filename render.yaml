@@ -16,7 +16,7 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: ALLOWED_ORIGINS
-        value: '["https://ginas-tennis-world-eta.vercel.app"]'
+        value: '["https://ginas-tennis-world-eta.vercel.app","https://ginastennisworld.org","https://www.ginastennisworld.org"]'
       - key: FRONTEND_URL
         value: https://ginas-tennis-world-eta.vercel.app
       - key: EMAIL_PROVIDER
