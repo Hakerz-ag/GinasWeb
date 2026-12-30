@@ -18,6 +18,7 @@ def _opentime_to_out(ot: OpenTime) -> OpenTimeOut:
         start_time=ot.start_time or "",
         end_time=ot.end_time or "",
         court=ot.court or "1",
+        rate=float(ot.rate or 54),
         status=ot.status or "available",
     )
 
@@ -36,6 +37,7 @@ def add_open_time(body: OpenTimeCreate, db: Session = Depends(get_db)):
         start_time=body.start_time,
         end_time=body.end_time,
         court=body.court,
+        rate=body.rate,
         status="available",
     )
     db.add(ot)

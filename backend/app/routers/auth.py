@@ -1,5 +1,6 @@
 """Auth router — login, register, refresh tokens, logout, and password reset."""
 
+import logging
 from datetime import datetime, timedelta
 from fastapi import APIRouter, HTTPException, Depends, Request
 from sqlalchemy.orm import Session, joinedload
@@ -18,6 +19,7 @@ from app.config import get_settings
 from app.services.email_service import send_registration_email
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 settings = get_settings()
 limiter = Limiter(key_func=get_remote_address)
 
@@ -220,7 +222,7 @@ def forgot_password(request: Request, body: PasswordResetRequest, db: Session = 
         send_email(
             to_email=user.email,
             subject="Reset Your Password — Gina's Tennis World",
-            html_content=f"""
+            html_body=f"""
             <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
                 <div style="background: linear-gradient(135deg, #166534, #15803d); padding: 20px 30px; border-radius: 12px 12px 0 0;">
                     <h1 style="color: #facc15; margin: 0; font-size: 24px;">🔑 Reset Your Password</h1>
@@ -247,7 +249,9 @@ def forgot_password(request: Request, body: PasswordResetRequest, db: Session = 
             """,
         )
     except Exception:
-        pass  # Don't fail the request if email sending fails
+        # Don't fail the request, but make the failure visible in logs so
+        # missing reset emails can be diagnosed instead of silently dropped.
+        logger.exception("Password reset email failed to send for user %s", user.email)
 
     return MessageResponse(message="If an account with that email exists, a reset link has been sent.")
 

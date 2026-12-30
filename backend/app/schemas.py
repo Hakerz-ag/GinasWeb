@@ -214,7 +214,7 @@ class BookingCreate(BaseModel):
     end_time: str
     contract_type: str = "open-single"
     ball_machine: bool = False
-    party_size: int = 2
+    party_size: int = 1
     notes: str = ""
 
 
@@ -254,6 +254,7 @@ class OpenTimeOut(BaseModel):
     start_time: str  # e.g. "09:00"
     end_time: str    # e.g. "11:00"
     court: str = "1"
+    rate: float = 54
     status: str = "available"
 
 
@@ -262,6 +263,7 @@ class OpenTimeCreate(BaseModel):
     start_time: str  # e.g. "09:00"
     end_time: str    # e.g. "11:00"
     court: str = "1"
+    rate: float = 54
 
 
 # ── Email ────────────────────────────────────────────────────────────────────
@@ -349,6 +351,7 @@ class ScheduleBlockCreate(BaseModel):
     end_time: str               # "1:00 PM"
     reason: str = ""            # "Lunch break", "Maintenance", "Closed"
     block_type: str = "closure" # "closure", "delay", "lunch"
+    date: Optional[str] = None
 
 
 # ── Seasons (persist admin-selected season)

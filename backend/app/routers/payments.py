@@ -1,5 +1,6 @@
 """Payments router — payment tracking for multiple methods (Stripe, cash, check, Venmo, Zelle, pay-at-location)."""
 
+import logging
 import stripe
 from fastapi import APIRouter, HTTPException, Depends, Request, Header
 from sqlalchemy.orm import Session
@@ -21,6 +22,7 @@ if settings.stripe_secret_key:
     stripe.api_key = settings.stripe_secret_key
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 
 # ── Payment method configuration ────────────────────────────────────────────
@@ -455,7 +457,7 @@ def confirm_offline_payment(
             send_email(
                 to_email=user.email,
                 subject=f"Payment Confirmed — {method_label} — Gina's Tennis World",
-                html_content=f"""
+                html_body=f"""
                 <h2>Payment Confirmed</h2>
                 <p>Hi {user.name},</p>
                 <p>Your {method_label} payment of <strong>${payment.amount:.2f}</strong> has been confirmed by Gina.</p>
@@ -471,7 +473,15 @@ def confirm_offline_payment(
                 """,
             )
     except Exception:
-        pass  # Don't fail the confirmation if email fails
+        # Don't fail the confirmation, but make delivery failure visible in logs
+        # and in the payment's admin notes so it can be re-checked and re-sent.
+        logger.exception(
+            "Payment confirmation email failed (payment=%s method=%s)",
+            payment.id, payment.payment_method,
+        )
+        payment.admin_notes = (payment.admin_notes or "") + " [⚠ Email delivery failed — verify with customer]"
+        db.commit()
+        db.refresh(payment)
 
     return payment
 

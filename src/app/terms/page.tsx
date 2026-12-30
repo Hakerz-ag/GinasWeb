@@ -34,14 +34,7 @@ export default function TermsOfServicePage() {
             <li><strong>Credit/Debit Card</strong> (via Stripe) — when available</li>
           </ul>
 
-          <h2 className="text-xl font-bold text-green-900 mt-6 mb-3">5. Cancellation & Refund Policy</h2>
-          <ul>
-            <li><strong>Contract bookings (30-week / 15-week):</strong> If you cancel at least 12 hours before your scheduled start time, you are eligible for a 50% refund of completed payments. Cancellations within 12 hours are non-refundable.</li>
-            <li><strong>Open-time (single) bookings:</strong> Non-refundable.</li>
-            <li><strong>Clinics and classes:</strong> Refunds are at the discretion of management. Please contact us as soon as possible if you need to cancel.</li>
-          </ul>
-
-          <h2 className="text-xl font-bold text-green-900 mt-6 mb-3">6. Conduct & Liability</h2>
+          <h2 className="text-xl font-bold text-green-900 mt-6 mb-3">5. Conduct & Liability</h2>
           <p>By participating in activities at Gina's Tennis World, you acknowledge that tennis and related physical activities carry inherent risks. You agree to:</p>
           <ul>
             <li>Follow all safety rules and instructions from staff</li>

@@ -120,7 +120,7 @@ class CourtBooking(Base):
     status = Column(String, default="pending")  # "pending", "approved", "denied", "completed"
     contract_type = Column(String, default="open-single")  # "30-week", "15-week", "open-single"
     ball_machine = Column(Boolean, default=False)
-    party_size = Column(Integer, default=2)
+    party_size = Column(Integer, default=1)
     notes = Column(Text, default="")
     created_at = Column(DateTime, server_default=func.now())
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
@@ -158,6 +158,7 @@ class OpenTime(Base):
     end_time = Column(String, nullable=False, default="10:00 AM")    # e.g. "10:00 AM"
     time = Column(String, nullable=True)  # Legacy field — kept for backward compatibility
     court = Column(String, nullable=False, default="1")
+    rate = Column(Float, nullable=False, default=54)
     status = Column(String, default="available")  # "available", "booked"
 
 

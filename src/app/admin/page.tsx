@@ -78,6 +78,7 @@ export default function AdminDashboard() {
   const [openTimeStart, setOpenTimeStart] = useState('9:00 AM');
   const [openTimeEnd, setOpenTimeEnd] = useState('10:00 AM');
   const [openTimeCourt, setOpenTimeCourt] = useState('1');
+  const [openTimeRate, setOpenTimeRate] = useState(54);
   const [newClass, setNewClass] = useState({ title: '', type: 'adult-clinic', levels: [] as string[], day: 'Monday', startTime: '6:00 PM', endTime: '7:30 PM', startDate: '', endDate: '', season: '', minAge: '' as string | number, maxAge: '' as string | number, price: 350 });
   const [editingClass, setEditingClass] = useState<ClassOut | null>(null);
   const [editClass, setEditClass] = useState({ title: '', type: 'adult-clinic', levels: [] as string[], day: 'Monday', startTime: '6:00 PM', endTime: '7:30 PM', startDate: '', endDate: '', season: '', minAge: '' as string | number, maxAge: '' as string | number, price: 350 });
@@ -1467,7 +1468,7 @@ export default function AdminDashboard() {
                     {openTimes.map(ot => (
                       <div key={ot.id} className="flex items-center gap-3">
                         <div className="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center text-white text-2xl font-bold">{ot.day.charAt(0)}</div>
-                        <div className="flex-1"><p className="font-semibold text-green-900">{ot.day}</p><p className="text-sm text-gray-500">{ot.start_time} – {ot.end_time} — Court {ot.court}</p></div>
+                        <div className="flex-1"><p className="font-semibold text-green-900">{ot.day}</p><p className="text-sm text-gray-500">{ot.start_time} – {ot.end_time} — Court {ot.court} — ${ot.rate}/hr</p></div>
                         <button onClick={async () => { try { await api.deleteOpenTime(ot.id); setOpenTimes(openTimes.filter(x => x.id !== ot.id)); } catch (err) { console.error(err); } }} className="text-xs bg-red-100 text-red-700 px-3 py-1 rounded-lg hover:bg-red-200"><Trash2 className="w-3 h-3 inline" /> Remove</button>
                       </div>
                     ))}
@@ -1477,13 +1478,14 @@ export default function AdminDashboard() {
                   <h3 className="font-bold text-green-900 mb-4">Add Open Time</h3>
                   <form onSubmit={async (e) => {
                     e.preventDefault();
-                    try { const res = await api.addOpenTime({ day: openTimeDay, start_time: openTimeStart, end_time: openTimeEnd, court: openTimeCourt }); setOpenTimes([...openTimes, res.data]); } catch (err) { console.error(err); }
+                      try { const res = await api.addOpenTime({ day: openTimeDay, start_time: openTimeStart, end_time: openTimeEnd, court: openTimeCourt, rate: Math.min(66, Math.max(54, openTimeRate)) }); setOpenTimes([...openTimes, res.data]); } catch (err) { console.error(err); }
                   }}>
                     <div className="grid grid-cols-2 gap-4">
                       <div><label className="text-sm text-gray-500">Day</label><select value={openTimeDay} onChange={e => setOpenTimeDay(e.target.value)} className="w-full p-2 border border-gray-300 rounded-lg">{daysOfWeek.map(d => <option key={d} value={d}>{d}</option>)}</select></div>
                       <div><label className="text-sm text-gray-500">Start Time</label><input type="text" value={openTimeStart} onChange={e => setOpenTimeStart(e.target.value)} placeholder="e.g. 6:30 AM" className="w-full p-2 border border-gray-300 rounded-lg" /></div>
                       <div><label className="text-sm text-gray-500">End Time</label><input type="text" value={openTimeEnd} onChange={e => setOpenTimeEnd(e.target.value)} placeholder="e.g. 8:00 AM" className="w-full p-2 border border-gray-300 rounded-lg" /></div>
                       <div><label className="text-sm text-gray-500">Court</label><select value={openTimeCourt} onChange={e => setOpenTimeCourt(e.target.value)} className="w-full p-2 border border-gray-300 rounded-lg"><option value="1">Court 1</option><option value="2">Court 2</option><option value="3">Court 3</option></select></div>
+                      <div><label className="text-sm text-gray-500">Rate ($/hour)</label><input type="number" min="54" max="66" step="1" value={openTimeRate} onChange={e => setOpenTimeRate(Number(e.target.value))} className="w-full p-2 border border-gray-300 rounded-lg" /></div>
                     </div>
                     <button type="submit" className="mt-4 w-full text-white bg-green-600 hover:bg-green-700 rounded-lg text-sm font-medium py-2">Add Open Time</button>
                   </form>
@@ -1535,9 +1537,9 @@ export default function AdminDashboard() {
                       return;
                     }
                     try {
-                      const res = await api.createScheduleBlock({ day: newBlock.day, start_time: newBlock.startTime, end_time: newBlock.endTime, reason: newBlock.reason, block_type: newBlock.blockType });
+                      const res = await api.createScheduleBlock({ day: newBlock.day, start_time: newBlock.startTime, end_time: newBlock.endTime, reason: newBlock.reason, block_type: newBlock.blockType, date: newBlock.date || undefined });
                       setScheduleBlocks([...scheduleBlocks, res.data]);
-                      setNewBlock({ day: 'Monday', startTime: '12:00 PM', endTime: '1:00 PM', reason: 'Lunch break', blockType: 'lunch', date: '' });
+                      setNewBlock({ day: 'Monday', startTime: '12:00 PM', endTime: '1:00 PM', reason: 'Clinic break', blockType: 'clinic_break', date: '' });
                     } catch (err) { console.error(err); }
                   }}>
                     <div className="grid grid-cols-2 gap-4">
@@ -1546,7 +1548,7 @@ export default function AdminDashboard() {
                       <div><label className="text-sm text-gray-500">Type</label><select value={newBlock.blockType} onChange={e => setNewBlock({ ...newBlock, blockType: e.target.value })} className="w-full p-2 border border-gray-300 rounded-lg"><option value="clinic_break">Clinic Break (club open, time available)</option><option value="club_holiday">Club Holiday (facility closed)</option><option value="delay">Delayed Opening</option><option value="maintenance">Maintenance</option></select></div>
                       <div><label className="text-sm text-gray-500">Start Time</label><input type="text" value={newBlock.startTime} onChange={e => setNewBlock({ ...newBlock, startTime: e.target.value })} placeholder="e.g. 12:00 PM" className="w-full p-2 border border-gray-300 rounded-lg" /></div>
                       <div><label className="text-sm text-gray-500">End Time</label><input type="text" value={newBlock.endTime} onChange={e => setNewBlock({ ...newBlock, endTime: e.target.value })} placeholder="e.g. 1:00 PM" className="w-full p-2 border border-gray-300 rounded-lg" /></div>
-                      <div className="col-span-2"><label className="text-sm text-gray-500">Reason</label><input type="text" value={newBlock.reason} onChange={e => setNewBlock({ ...newBlock, reason: e.target.value })} className="w-full p-2 border border-gray-300 rounded-lg" placeholder="e.g., Lunch break, Maintenance, Weather closure" /></div>
+                      <div className="col-span-2"><label className="text-sm text-gray-500">Reason</label><input type="text" value={newBlock.reason} onChange={e => setNewBlock({ ...newBlock, reason: e.target.value })} className="w-full p-2 border border-gray-300 rounded-lg" placeholder="e.g., Clinic break, Club holiday" /></div>
                     </div>
                     <button type="submit" className="mt-4 w-full text-white bg-red-600 hover:bg-red-700 rounded-lg text-sm font-medium py-2">Add Schedule Block</button>
                   </form>

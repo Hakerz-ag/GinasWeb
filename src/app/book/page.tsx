@@ -5,7 +5,7 @@ import PaymentMethodSelector from '@/components/PaymentMethodSelector';
 import { useState, useEffect } from 'react';
 import { Calendar, Clock, Users, MapPin, Info, CheckCircle, Award, X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { api, ContractScheduleDayOut } from '@/lib/api';
+import { api, ContractScheduleDayOut, OpenTimeOut } from '@/lib/api';
 
 const allTimeSlots = [
   '6:30 AM', '7:00 AM', '7:30 AM', '8:00 AM', '8:30 AM', '9:00 AM', '9:30 AM',
@@ -28,14 +28,6 @@ const privateLessonTimes = allTimeSlots.filter(t => {
 
 // Court rental times (all available)
 const timeSlots = allTimeSlots;
-
-const courts = [
-  { id: 1, name: 'Court 1', status: 'available' },
-  { id: 2, name: 'Court 2', status: 'available' },
-  { id: 3, name: 'Court 3', status: 'coming-soon' },
-];
-
-const openTimeRate = 45; // per hour for open time rental
 
 // Fallback schedule data — used when API is unavailable
 const fallbackSchedule = [
@@ -124,13 +116,13 @@ export default function BookCourtPage() {
   const [bookingType, setBookingType] = useState<'court' | 'private-lesson'>('court');
   const [step, setStep] = useState(1);
   const [selectedCourt, setSelectedCourt] = useState<number | null>(null);
-  const [noCourtPreference, setNoCourtPreference] = useState(false);
+  const [openTimes, setOpenTimes] = useState<OpenTimeOut[]>([]);
+  const [selectedOpenTime, setSelectedOpenTime] = useState<OpenTimeOut | null>(null);
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedTime, setSelectedTime] = useState('');
   const [selectedDuration, setSelectedDuration] = useState('1.5');
-  const [partySize, setPartySize] = useState('2');
   const [notes, setNotes] = useState('');
-  const [paymentPlan, setPaymentPlan] = useState<'full'|'two'|'monthly'>('full');
+  const paymentPlan = 'full';
   const [submitted, setSubmitted] = useState(false);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<string | null>(null);
   // Court rental is always open time now (no contract option)
@@ -148,9 +140,11 @@ export default function BookCourtPage() {
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [paymentLoading, setPaymentLoading] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState(false);
+  const openTimeRate = selectedOpenTime?.rate || 54;
 
   // Fetch contract schedule from API on mount
   useEffect(() => {
+    api.getOpenTimes().then(res => setOpenTimes(res.data.filter(slot => slot.status === 'available'))).catch(() => {});
     api.getContractSchedule()
       .then(res => {
         if (res.data && res.data.length > 0) {
@@ -191,7 +185,7 @@ export default function BookCourtPage() {
   // Calculate estimated price for the booking
   const getBookingPrice = () => {
     const duration = parseFloat(selectedDuration) || 1.5;
-    const rate = openTimeRate;
+    const rate = selectedOpenTime?.rate || 54;
     let price = duration * rate;
     if (ballMachine) price += duration * 10;
     // Price swell: if booking ends at or after 7:00 PM, apply 20% surcharge
@@ -231,7 +225,7 @@ export default function BookCourtPage() {
     setSubmitError(null);
     try {
       const duration = parseFloat(selectedDuration) || 1.5;
-      const rate = openTimeRate;
+      const rate = selectedOpenTime?.rate || 54;
       let price = duration * rate;
       if (ballMachine) price += duration * 10;
         // apply same price swell calculation used in price preview
@@ -266,7 +260,7 @@ export default function BookCourtPage() {
       // Convert back to 12-hour format
       const endAmPm = endHourNum >= 12 ? 'PM' : 'AM';
       const endHour12 = endHourNum > 12 ? endHourNum - 12 : endHourNum === 0 ? 12 : endHourNum;
-      const endTime = `${endHour12}:${endMinNum === 0 ? '00' : endMinNum.toString().padStart(2, '0')} ${endAmPm}`;
+      const endTime = selectedOpenTime?.end_time || `${endHour12}:${endMinNum === 0 ? '00' : endMinNum.toString().padStart(2, '0')} ${endAmPm}`;
 
       const bookingRes = await api.createBooking({
         user_id: user.id,
@@ -276,7 +270,7 @@ export default function BookCourtPage() {
         end_time: endTime,
         contract_type: 'open-single',
         ball_machine: ballMachine,
-        party_size: parseInt(partySize) || 2,
+        party_size: 1,
         notes: notes,
       });
 
@@ -367,7 +361,7 @@ export default function BookCourtPage() {
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-500">Party Size:</span>
-                <span className="font-semibold text-green-900">{partySize} people</span>
+                <span className="font-semibold text-green-900">One reservation</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-500">Type:</span>
@@ -568,33 +562,23 @@ export default function BookCourtPage() {
                   Court Preference
                 </h2>
                 <div className="grid gap-4">
-                  {courts.map((court) => (
+                  {openTimes.map((slot) => (
                     <button
-                      key={court.id}
-                      onClick={() => court.status === 'available' && setSelectedCourt(court.id)}
-                      disabled={court.status === 'coming-soon'}
+                      key={slot.id}
+                      onClick={() => { setSelectedOpenTime(slot); setSelectedCourt(Number(slot.court)); setSelectedTime(slot.start_time); }}
                       className={`p-6 rounded-2xl border-2 text-left transition-all ${
-                        selectedCourt === court.id
+                        selectedOpenTime?.id === slot.id
                           ? 'border-green-600 bg-green-50 shadow-md'
-                          : court.status === 'coming-soon'
-                          ? 'border-gray-200 bg-gray-50 opacity-60 cursor-not-allowed'
                           : 'border-gray-200 hover:border-green-300 hover:bg-green-50/50'
                       }`}
                     >
                       <div className="flex items-center justify-between">
                         <div>
-                          <h3 className="font-bold text-green-900 text-lg">{court.name}</h3>
-                          <p className="text-gray-500 text-sm mt-1">
-                            {court.status === 'coming-soon'
-                              ? '🏗️ Opening September 2026'
-                              : 'Indoor hard court — available year-round'}
-                          </p>
+                          <h3 className="font-bold text-green-900 text-lg">Court {slot.court}</h3>
+                          <p className="text-gray-500 text-sm mt-1">{slot.day}: {slot.start_time} – {slot.end_time}</p>
+                          <p className="text-green-700 text-sm font-semibold mt-1">${slot.rate}/hour</p>
                         </div>
-                        {court.status === 'coming-soon' ? (
-                          <span className="bg-yellow-100 text-yellow-700 text-xs font-bold px-3 py-1 rounded-full">
-                            Coming Soon
-                          </span>
-                        ) : selectedCourt === court.id ? (
+                        {selectedOpenTime?.id === slot.id ? (
                           <CheckCircle className="w-6 h-6 text-green-600" />
                         ) : null}
                       </div>
@@ -734,11 +718,6 @@ export default function BookCourtPage() {
                   </div>
                 )}
 
-                <label className="mt-4 inline-flex items-center gap-3 text-sm">
-                  <input type="checkbox" checked={noCourtPreference} onChange={(e) => setNoCourtPreference(e.target.checked)} className="w-4 h-4" />
-                  <span className="text-gray-600">No court preference — assign any available court based on time</span>
-                </label>
-
                 {/* Ball Machine Option */}
                 <div className="mt-4">
                   <button
@@ -764,8 +743,8 @@ export default function BookCourtPage() {
                 <div className="mt-8 flex justify-end">
                   <button
                     onClick={() => setStep(2)}
-                    disabled={!selectedCourt && !noCourtPreference}
-                    className={`btn-primary ${(!selectedCourt && !noCourtPreference) ? 'opacity-50 cursor-not-allowed' : ''}`}
+                    disabled={!selectedOpenTime}
+                    className={`btn-primary ${!selectedOpenTime ? 'opacity-50 cursor-not-allowed' : ''}`}
                   >
                     Next: Date & Time
                   </button>
@@ -873,23 +852,8 @@ export default function BookCourtPage() {
                     />
                   </div>
 
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">Payment Plan</label>
-                    <div className="flex gap-3">
-                      <label className={`px-4 py-2 rounded-xl border ${paymentPlan === 'full' ? 'border-green-600 bg-green-50' : 'border-gray-200'}`}>
-                        <input type="radio" name="plan" className="hidden" checked={paymentPlan === 'full'} onChange={() => setPaymentPlan('full')} />
-                        Full — pay in one payment
-                      </label>
-                      <label className={`px-4 py-2 rounded-xl border ${paymentPlan === 'two' ? 'border-green-600 bg-green-50' : 'border-gray-200'}`}>
-                        <input type="radio" name="plan" className="hidden" checked={paymentPlan === 'two'} onChange={() => setPaymentPlan('two')} />
-                        2-pay
-                      </label>
-                      <label className={`px-4 py-2 rounded-xl border ${paymentPlan === 'monthly' ? 'border-green-600 bg-green-50' : 'border-gray-200'}`}>
-                        <input type="radio" name="plan" className="hidden" checked={paymentPlan === 'monthly'} onChange={() => setPaymentPlan('monthly')} />
-                        Monthly
-                      </label>
-                    </div>
-                    <p className="text-xs text-gray-500 mt-2">Select a payment plan — offline methods (Venmo/Zelle/cash) require manual tracking by admin.</p>
+                  <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm text-blue-800">
+                    Open-time reservations must be paid in full at checkout.
                   </div>
 
                   {/* Summary */}
@@ -955,7 +919,7 @@ export default function BookCourtPage() {
                   {ballMachine ? ' + Ball Machine' : ''}
                 </p>
                 <p className="text-sm text-green-700 mt-1">
-                  Party size: {partySize} · Est. rate: ${openTimeRate}/hr
+                  Est. rate: ${openTimeRate}/hr
                 </p>
               </div>
               <PaymentMethodSelector

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import LayoutShell from '@/components/LayoutShell';
-import { videos, introVideo, featuredVideos, instructionalVideos, storyVideos } from '@/data/videos';
+import { videos, introVideo, featuredVideos, storyVideos } from '@/data/videos';
 import { staff } from '@/data/staff';
 import { useAuth } from '@/context/AuthContext';
 import {
@@ -601,17 +601,10 @@ export default function HomeClient() {
             </p>
           </div>
 
-          {/* Featured Videos — Use Your Legs & How To Run Your Opponent */}
-          <div className="grid md:grid-cols-2 gap-6 mb-8">
-            {featuredVideos.map((video) => (
+          {/* Top three promotional videos; instructional videos remain on the videos page. */}
+          <div className="grid md:grid-cols-3 gap-6 mb-8">
+            {featuredVideos.slice(0, 3).map((video) => (
               <VideoCard key={video.id} video={video} featured />
-            ))}
-          </div>
-
-          {/* Instructional Videos Grid */}
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {instructionalVideos.map((video) => (
-              <VideoCard key={video.id} video={video} />
             ))}
           </div>
 

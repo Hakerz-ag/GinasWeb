@@ -22,6 +22,7 @@ def list_blocks(db: Session = Depends(get_db)):
             end_time=b.end_time,
             reason=b.reason or "",
             block_type=b.block_type or "closure",
+            date=b.date,
         )
         for b in blocks
     ]
@@ -36,6 +37,7 @@ def create_block(body: ScheduleBlockCreate, db: Session = Depends(get_db)):
         end_time=body.end_time,
         reason=body.reason,
         block_type=body.block_type,
+        date=body.date,
     )
     db.add(block)
     db.commit()
@@ -47,6 +49,7 @@ def create_block(body: ScheduleBlockCreate, db: Session = Depends(get_db)):
         end_time=block.end_time,
         reason=block.reason or "",
         block_type=block.block_type or "closure",
+        date=block.date,
     )
 
 

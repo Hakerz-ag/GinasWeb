@@ -50,21 +50,6 @@ export default function RegisterPage() {
             Your account registration is pending admin approval.
           </p>
 
-          {/* Assessment notice */}
-          <div className="mt-4 p-4 bg-yellow-50 rounded-xl border border-yellow-200 text-left">
-            <div className="flex items-start gap-2">
-              <Calendar className="w-5 h-5 text-yellow-600 shrink-0 mt-0.5" />
-              <div>
-                <p className="font-semibold text-yellow-800 text-sm">Next Step: Book Your Assessment</p>
-                <p className="text-yellow-700 text-xs mt-1">
-                  Before you can join any classes, you&apos;ll need to complete a 1-on-1 assessment
-                  with Gina. This helps us place you at the right skill level. Once your account is
-                  approved, you can book your assessment from your dashboard.
-                </p>
-              </div>
-            </div>
-          </div>
-
           <p className="text-gray-500 text-sm mt-4 mb-6">
             Approval usually takes 1-2 business days.
           </p>
@@ -91,17 +76,6 @@ export default function RegisterPage() {
             </div>
             <h1 className="text-2xl font-bold text-white">Register</h1>
             <p className="text-green-300 mt-1">Join Gina's Tennis World — parents/guardians register first and add family members later</p>
-          </div>
-        </div>
-
-        {/* Assessment notice banner */}
-        <div className="mb-4 p-3 bg-yellow-500/20 border border-yellow-500/40 rounded-xl">
-          <div className="flex items-start gap-2">
-            <AlertTriangle className="w-4 h-4 text-yellow-400 shrink-0 mt-0.5" />
-            <p className="text-yellow-200 text-xs">
-              <strong>Important:</strong> All new students must complete a 1-on-1 assessment with Gina
-              before enrolling in classes. This helps us place you at the right skill level.
-            </p>
           </div>
         </div>
 
@@ -179,7 +153,7 @@ export default function RegisterPage() {
                     you can add children or other family members from Settings &gt; Family Accounts.
                   </p>
                   <p className="text-xs text-yellow-700">
-                    Each family member will still need their own assessment before joining classes.
+                    Gina&apos;s team will review each family member&apos;s registration and help assign the right class level.
                   </p>
                 </div>
               )}
@@ -203,15 +177,6 @@ export default function RegisterPage() {
                 <input type="password" value={formData.confirmPassword} onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })} className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:outline-none" placeholder="Confirm your password" />
               </div>
 
-              {/* Assessment reminder */}
-              <div className="p-3 bg-blue-50 rounded-xl border border-blue-200">
-                <p className="text-xs text-blue-800">
-                  <strong>📋 Remember:</strong> After your account is approved, you&apos;ll need to book a
-                  1-on-1 assessment with Gina before you can enroll in any classes. This helps us
-                  place you at the right skill level.
-                </p>
-              </div>
-
               <label className="flex items-start gap-3 mt-4">
                 <input type="checkbox" checked={formData.agreeTerms} onChange={(e) => setFormData({ ...formData, agreeTerms: e.target.checked })} className="mt-1 w-4 h-4 text-green-600 rounded" />
                 <span className="text-sm text-gray-600">
@@ -219,7 +184,7 @@ export default function RegisterPage() {
                   <button type="button" onClick={() => setShowTerms(true)} className="text-green-600 font-semibold hover:text-green-700 underline">
                     terms and conditions
                   </button>{' '}
-                  and understand that my registration is subject to admin approval, and that I must complete a 1-on-1 assessment before enrolling in classes.
+                  and understand that my registration is subject to admin approval. I may request a private lesson separately if I want individual coaching.
                 </span>
               </label>
 
@@ -233,8 +198,8 @@ export default function RegisterPage() {
                     </div>
                     <div className="text-sm text-gray-700 space-y-3">
                       <p><strong>1. Registration & Approval</strong><br />All registrations are subject to admin approval. You will be notified once your account has been reviewed and approved.</p>
-                      <p><strong>2. Assessment Requirement</strong><br />All new students must complete a 1-on-1 assessment with Gina before enrolling in any classes. This helps us place you at the appropriate skill level.</p>
-                      <p><strong>3. Payment & Cancellation</strong><br />Payment is due at the time of booking or enrollment. Cancellations must be made at least 24 hours in advance for a full refund. No-shows are non-refundable.</p>
+                      <p><strong>2. Class Placement</strong><br />Gina&apos;s team reviews registrations and may assign a recommended skill level. A private lesson is optional and can be requested separately.</p>
+                      <p><strong>3. Payment</strong><br />Payment is due at the time of booking or enrollment. Gina&apos;s team can answer account-specific payment questions.</p>
                       <p><strong>4. Attendance</strong><br />You are responsible for showing up to all scheduled classes on time. If you cannot attend, you must notify Gina ahead of time so the instructor can adjust the lesson plan. If you miss a class without prior notice, a make-up class will not be offered.</p>
                       <p><strong>4. Court Rentals</strong><br />Court rentals are available on a first-come, first-served basis. 30-week contracts guarantee your weekly time slot. Open time rentals are subject to availability.</p>
                       <p><strong>5. Conduct & Safety</strong><br />All players and guests must follow facility rules and conduct themselves respectfully. Gina&apos;s Tennis World reserves the right to refuse service or remove anyone who violates these rules.</p>

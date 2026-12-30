@@ -150,7 +150,6 @@ export default function Footer() {
           <div className="flex flex-wrap gap-4 text-xs">
             <Link href="/privacy" className="text-green-400 hover:text-yellow-400 transition-colors">Privacy Policy</Link>
             <Link href="/terms" className="text-green-400 hover:text-yellow-400 transition-colors">Terms of Service</Link>
-            <Link href="/refund-policy" className="text-green-400 hover:text-yellow-400 transition-colors">Refund Policy</Link>
           </div>
         </div>
       </div>

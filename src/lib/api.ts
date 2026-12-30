@@ -203,6 +203,7 @@ export interface OpenTimeOut {
   start_time: string;
   end_time: string;
   court: string;
+  rate: number;
   status: string;
 }
 
@@ -488,7 +489,7 @@ export const api = {
   createBooking: (data: {
     user_id: string; court_number: number; date: string;
     start_time: string; end_time: string; contract_type: string;
-    ball_machine: boolean; party_size: number; notes: string;
+    ball_machine: boolean; party_size?: number; notes: string;
   }) => axiosInstance.post<BookingOut>("/bookings", data),
 
   updateBooking: (bookingId: string, data: { status?: string }) =>
@@ -501,7 +502,7 @@ export const api = {
   getOpenTimes: () =>
     axiosInstance.get<OpenTimeOut[]>("/opentimes"),
 
-  addOpenTime: (data: { day: string; start_time: string; end_time: string; court: string }) =>
+  addOpenTime: (data: { day: string; start_time: string; end_time: string; court: string; rate: number }) =>
     axiosInstance.post<OpenTimeOut>("/opentimes", data),
 
   deleteOpenTime: (otId: string) =>
@@ -539,7 +540,7 @@ export const api = {
   getScheduleBlocks: () =>
     axiosInstance.get<ScheduleBlockOut[]>("/schedule-blocks"),
 
-  createScheduleBlock: (data: { day: string; start_time: string; end_time: string; reason: string; block_type: string }) =>
+  createScheduleBlock: (data: { day: string; start_time: string; end_time: string; reason: string; block_type: string; date?: string }) =>
     axiosInstance.post<ScheduleBlockOut>("/schedule-blocks", data),
 
   deleteScheduleBlock: (blockId: string) =>

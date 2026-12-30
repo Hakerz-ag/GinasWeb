@@ -138,23 +138,7 @@ export default function CustomerDashboard() {
             ))}
           </div>
 
-          {/* Assessment Status Banner */}
-          {!user.assessment_completed && (
-            <div className="mt-4 bg-yellow-50 border border-yellow-200 rounded-xl p-4 flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-yellow-600 mt-0.5 shrink-0" />
-              <div>
-                <p className="font-semibold text-yellow-800">Assessment Required</p>
-                <p className="text-sm text-yellow-700 mt-1">
-                  Before joining classes, you need to complete a 1-on-1 assessment with Gina.
-                  Book your assessment to get started.
-                </p>
-                <Link href="/book" className="inline-block mt-2 bg-yellow-500 hover:bg-yellow-600 text-green-900 font-bold px-4 py-1.5 rounded-lg text-sm transition-colors">
-                  Book Assessment
-                </Link>
-              </div>
-            </div>
-          )}
-          {user.assessment_completed && user.skill_level && user.skill_level !== 'none' && (
+          {user.skill_level && user.skill_level !== 'none' && (
             <div className="mt-4 bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-center gap-3">
               <Award className="w-5 h-5 text-blue-600 shrink-0" />
               <div>
@@ -200,20 +184,7 @@ export default function CustomerDashboard() {
               <h2 className="text-xl font-bold text-green-900 mb-6">
                 📅 My Classes
               </h2>
-              {!user.assessment_completed ? (
-                <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-6 text-center">
-                  <AlertCircle className="w-10 h-10 text-yellow-500 mx-auto mb-3" />
-                  <h3 className="font-bold text-yellow-800 text-lg">Assessment Required</h3>
-                  <p className="text-yellow-700 mt-2">
-                    You must complete a 1-on-1 assessment with Gina before joining classes.
-                    This helps us place you in the right skill level.
-                  </p>
-                  <Link href="/book" className="inline-block mt-4 bg-yellow-500 hover:bg-yellow-600 text-green-900 font-bold px-6 py-2 rounded-lg transition-colors">
-                    Book Your Assessment
-                  </Link>
-                </div>
-              ) : (
-                <>
+              <>
                   <p className="text-gray-600 mb-6">
                     Showing classes for your skill level: <span className={`font-bold px-2 py-0.5 rounded-full text-xs ${
                       user.skill_level === 'beginner' ? 'bg-green-100 text-green-700'
@@ -284,8 +255,7 @@ export default function CustomerDashboard() {
                       View All Classes <ChevronRight className="w-4 h-4" />
                     </Link>
                   </div>
-                </>
-              )}
+              </>
             </div>
           )}
 
@@ -612,7 +582,7 @@ export default function CustomerDashboard() {
                       </span>
                     )}
                     <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${user.assessment_completed ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>
-                      {user.assessment_completed ? '✓ Assessed' : '⚠ Pending Assessment'}
+                      {user.assessment_completed ? '✓ Level Assigned' : 'Level Review Pending'}
                     </span>
                   </div>
                   <p className="text-xs text-green-600 font-medium mt-1">Account Owner</p>
@@ -643,7 +613,7 @@ export default function CustomerDashboard() {
                         </span>
                       )}
                       <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${member.assessment_completed ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>
-                        {member.assessment_completed ? '✓ Assessed' : '⚠ Pending'}
+                        {member.assessment_completed ? '✓ Level Assigned' : 'Level Review Pending'}
                       </span>
                     </div>
                     <div className="flex items-center gap-2 mt-2">

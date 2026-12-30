@@ -5,7 +5,7 @@ import PaymentMethodSelector from '@/components/PaymentMethodSelector';
 import { api, ClassOut, SubAccountOut } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { Calendar, Clock, Users, DollarSign, ChevronRight, Filter, CheckCircle, X, Baby, Sparkles } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 
 const SEASON_LABELS: Record<string, string> = {
@@ -21,6 +21,8 @@ export default function ClassesPage() {
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const [seasonFilter, setSeasonFilter] = useState<string>('all');
   const [classes, setClasses] = useState<ClassOut[]>([]);
+  const [classesError, setClassesError] = useState<string | null>(null);
+  const [classesLoading, setClassesLoading] = useState(true);
   const [enrollingClassId, setEnrollingClassId] = useState<string | null>(null);
   const [enrolledClassIds, setEnrolledClassIds] = useState<Set<string>>(new Set());
   const [pendingClassIds, setPendingClassIds] = useState<Set<string>>(new Set());
@@ -51,13 +53,24 @@ export default function ClassesPage() {
     '5:00 PM', '5:30 PM', '6:00 PM', '6:30 PM', '7:00 PM', '7:30 PM', '8:00 PM',
   ];
 
-  // Determine if user has completed assessment and their skill level
-  const assessmentCompleted = user?.assessment_completed ?? false;
-  const userSkillLevel = (user?.skill_level as string) ?? 'none';
+
+  const loadClasses = useCallback(async () => {
+    setClassesLoading(true);
+    setClassesError(null);
+    try {
+      const res = await api.getClasses();
+      setClasses(res.data);
+    } catch {
+      setClasses([]);
+      setClassesError("We couldn't load the schedule. Please check your connection and try again.");
+    } finally {
+      setClassesLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    api.getClasses().then((res) => setClasses(res.data)).catch(() => {});
-  }, []);
+    loadClasses();
+  }, [loadClasses]);
 
   // Fetch user's sub-accounts (kids)
   useEffect(() => {
@@ -274,7 +287,28 @@ export default function ClassesPage() {
       {/* Classes Grid */}
       <section className="bg-green-50 py-12 md:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {filtered.length === 0 ? (
+          {classesError ? (
+            <div className="text-center py-16">
+              <div
+                role="alert"
+                className="inline-flex flex-col items-center gap-4 bg-red-50 border border-red-200 rounded-xl px-8 py-10"
+              >
+                <X className="w-10 h-10 text-red-500" />
+                <p className="text-red-700 text-lg font-medium">{classesError}</p>
+                <button
+                  onClick={loadClasses}
+                  disabled={classesLoading}
+                  className="bg-green-600 text-white font-semibold px-6 py-2.5 rounded-lg hover:bg-green-700 disabled:opacity-60"
+                >
+                  {classesLoading ? 'Retrying…' : 'Retry'}
+                </button>
+              </div>
+            </div>
+          ) : classesLoading ? (
+            <div className="text-center py-16">
+              <p className="text-gray-500 text-lg">Loading the class schedule…</p>
+            </div>
+          ) : filtered.length === 0 ? (
             <div className="text-center py-16">
               <p className="text-gray-500 text-lg">No classes match your filters.</p>
             </div>
@@ -467,7 +501,7 @@ export default function ClassesPage() {
                         <p className="text-xs text-gray-500">
                           {kid.skill_level && kid.skill_level !== 'none'
                             ? `Level: ${kid.skill_level}`
-                            : 'No assessment yet'}
+                            : 'Level will be assigned after registration review'}
                         </p>
                       </div>
                     </label>

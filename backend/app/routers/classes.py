@@ -174,11 +174,6 @@ def enroll_in_class(body: EnrollmentCreate, db: Session = Depends(get_db)):
         enrollee_name = sub.name
     else:
         # Enrolling the parent themselves
-        if not user.assessment_completed:
-            raise HTTPException(
-                status_code=403,
-                detail="You must complete a 1-on-1 assessment with Gina before enrolling in classes. Please book an assessment first."
-            )
         enrollee_skill = user.skill_level
         enrollee_name = user.name
 
@@ -250,8 +245,6 @@ def bulk_enroll(body: BulkEnrollmentCreate, db: Session = Depends(get_db)):
 
     # If no sub_accounts and not a junior class, enroll the parent
     if not sub_account_ids and cls.type != "junior":
-        if not user.assessment_completed:
-            raise HTTPException(status_code=403, detail="Assessment required before enrolling")
         existing = db.query(ClassEnrollment).filter(
             ClassEnrollment.user_id == body.user_id,
             ClassEnrollment.class_id == body.class_id,

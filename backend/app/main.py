@@ -6,7 +6,7 @@ import logging
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from slowapi import Limiter, _rate_limit_exceeded_handler
@@ -19,6 +19,7 @@ from app.database import SessionLocal, init_db
 from app.services.seed import seed_db
 from app.routers import auth, users, bookings, classes, calendar, email, opentimes, assessments, scheduleblocks, chatmessages
 from app.routers import notifications, payments, dashboard, realtime, contact, mfa
+from app.services.auth_middleware import get_current_user
 from app.routers import spotlight
 from app.routers import contract_schedule
 
@@ -129,7 +130,7 @@ async def health_check():
 # ── Register routers ────────────────────────────────────────────────────────
 app.include_router(auth.router, prefix="/auth", tags=["Authentication"])
 app.include_router(users.router, prefix="/users", tags=["Users"])
-app.include_router(bookings.router, prefix="/bookings", tags=["Bookings"])
+app.include_router(bookings.router, prefix="/bookings", tags=["Bookings"], dependencies=[Depends(get_current_user)])
 app.include_router(classes.router, prefix="/classes", tags=["Classes"])
 app.include_router(calendar.router, prefix="/calendar", tags=["Calendar"])
 app.include_router(email.router, prefix="/email", tags=["Email"])
